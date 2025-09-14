@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter%3Awght%40400%3B500%3B700%3B900&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900"
+    />
+
+    <title>Detail Kendaraan - {{ vehicle.kode_kendaraan }} - POS Indonesia</title>
+    <link rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/POSIND_2023_%28with_wordmark%29.svg/1200px-POSIND_2023_%28with_wordmark%29.svg.png" />
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/detail_kendaraan.css') }}">
+</head>
+<body class="bg-gray-50" style='font-family: Inter, "Noto Sans", sans-serif;'>
+    <div class="relative flex size-full min-h-screen flex-col group/design-root overflow-x-hidden">
+      <div class="layout-container flex h-full grow flex-col">
+        <header class="gradient-bg shadow-lg sticky top-0 z-40">
+          <div class="flex items-center justify-between whitespace-nowrap px-10 py-4">
+            <div class="flex items-center gap-4 text-white">
+              <div class="size-8">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/POSIND_2023_%28with_wordmark%29.svg/1200px-POSIND_2023_%28with_wordmark%29.svg.png" alt="POS Indonesia Logo" class="w-10 h-10 object-contain" />
+              </div>
+              <h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em] drop-shadow-lg">POS Indonesia</h2>
+            </div>
+            <nav class="flex items-center gap-8">
+              <a class="text-white/90 hover:text-white text-sm font-medium leading-normal transition-colors duration-300 hover:underline" href="{{ url_for('index') }}">
+                <i class="fas fa-home mr-2"></i>Dashboard
+              </a>
+              <a class="text-white/90 hover:text-white text-sm font-medium leading-normal transition-colors duration-300 hover:underline" href="{{ url_for('vehicles_page') }}">
+                <i class="fas fa-truck mr-2"></i>Armada
+              </a>
+            </nav>
+          </div>
+        </header>
+
+        <main class="px-6 flex flex-1 justify-center py-8">
+          <div class="layout-content-container flex flex-col max-w-[1200px] flex-1">
+            
+            <section class="animate-slide-in mb-6">
+              <nav class="text-sm text-gray-500 font-medium">
+                <a href="{{ url_for('index') }}" class="hover:text-blue-600 transition-colors">Dashboard</a>
+                <span class="mx-2">/</span>
+                <a href="{{ url_for('vehicles_page') }}" class="hover:text-blue-600 transition-colors">Armada</a>
+                <span class="mx-2">/</span>
+                <span class="text-gray-800 font-semibold">{{ vehicle.kode_kendaraan }}</span>
+              </nav>
+            </section>
+
+            <section class="animate-slide-in mb-8">
+              <div class="bg-white rounded-xl shadow-lg p-8">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                  <div class="flex items-center gap-6">
+                    {% set jenis = vehicle.jenis_kendaraan | lower %}
+                    <div class="w-20 h-20 rounded-full flex items-center justify-center 
+                      {% if 'pesawat' in jenis %} bg-blue-100
+                      {% elif 'kapal' in jenis %} bg-purple-100
+                      {% else %} bg-green-100
+                      {% endif %}">
+                      <i class="
+                        {% if 'pesawat' in jenis %} fas fa-plane text-blue-600
+                        {% elif 'kapal' in jenis %} fas fa-ship text-purple-600
+                        {% else %} fas fa-truck text-green-600
+                        {% endif %} text-4xl"></i>
+                    </div>
+                    <div>
+                      <h1 class="text-4xl font-bold text-gray-800">{{ vehicle.kode_kendaraan }}</h1>
+                      <p class="text-lg text-gray-500 font-mono">{{ vehicle.kode_nopol }}</p>
+                    </div>
+                  </div>
+                  {% set status_text = vehicle.status.status_kend | lower %}
+                  <div class="px-4 py-2 rounded-full text-sm font-semibold flex items-center gap-2
+                    {% if status_text == 'active' %} bg-green-100 text-green-800
+                    {% elif status_text == 'available' %} bg-blue-100 text-blue-800
+                    {% elif status_text == 'maintenance' %} bg-red-100 text-red-800
+                    {% else %} bg-gray-100 text-gray-800
+                    {% endif %}">
+                    <div class="w-2 h-2 rounded-full 
+                      {% if status_text == 'active' %} bg-green-500
+                      {% elif status_text == 'available' %} bg-blue-500
+                      {% elif status_text == 'maintenance' %} bg-red-500
+                      {% else %} bg-gray-500
+                      {% endif %}"></div>
+                    {{ vehicle.status.status_kend | title }}
+                  </div>
+                </div>
+                <div class="mt-8">
+                  <div class="flex justify-between items-center mb-2">
+                      <h3 class="text-sm font-medium text-gray-600">Kapasitas Muatan</h3>
+                      {% set usage_percent = (vehicle.berat_paket_sekarang_kg / vehicle.max_berat_muatan_kg * 100) | round %}
+                      <span class="text-sm font-semibold 
+                        {% if usage_percent > 80 %} text-red-600
+                        {% elif usage_percent > 50 %} text-yellow-600
+                        {% else %} text-green-600
+                        {% endif %}">{{ usage_percent }}% Penuh</span>
+                  </div>
+                  <div class="w-full bg-gray-200 rounded-full h-4">
+                      <div class="h-4 rounded-full 
+                        {% if usage_percent > 80 %} bg-red-500
+                        {% elif usage_percent > 50 %} bg-yellow-500
+                        {% else %} bg-green-500
+                        {% endif %}" style="width: {{ usage_percent }}%"></div>
+                  </div>
+                  <p class="text-right text-sm text-gray-500 mt-2">{{ vehicle.berat_paket_sekarang_kg | round(1) }} kg / {{ vehicle.max_berat_muatan_kg }} kg terpakai</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="animate-slide-in mb-6">
+              <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                  <button class="tab-button tab-active" data-tab="details">
+                    <i class="fas fa-info-circle mr-2"></i> Detail
+                  </button>
+                  <button class="tab-button" data-tab="packages">
+                    <i class="fas fa-boxes mr-2"></i> Paket ({{ packages_count }})
+                  </button>
+                  <button class="tab-button" data-tab="history">
+                    <i class="fas fa-history mr-2"></i> Riwayat
+                  </button>
+                </nav>
+              </div>
+            </section>
+
+            <section>
+              <div id="details-panel" class="tab-panel animate-slide-in">
+                <div class="bg-white rounded-xl shadow-lg p-8">
+                    <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                        <div class="col-span-1">
+                            <dt class="text-sm font-medium text-gray-500">Jenis Kendaraan</dt>
+                            <dd class="mt-1 text-lg font-semibold text-gray-900">{{ vehicle.jenis_kendaraan }}</dd>
+                        </div>
+                        <div class="col-span-1">
+                            <dt class="text-sm font-medium text-gray-500">Kapasitas Maksimal</dt>
+                            <dd class="mt-1 text-lg font-semibold text-gray-900">{{ vehicle.max_berat_muatan_kg }} kg</dd>
+                        </div>
+                        <div class="col-span-1">
+                            <dt class="text-sm font-medium text-gray-500">Rute Utama</dt>
+                            <dd class="mt-1 text-lg font-semibold text-gray-900">{{ vehicle.nama_rute_utama_kendaraan }}</dd>
+                        </div>
+                        <div class="col-span-1">
+                            <dt class="text-sm font-medium text-gray-500">Sisa Kapasitas</dt>
+                            <dd class="mt-1 text-lg font-semibold text-gray-900">{{ vehicle.sisa_berat_muatan_kg | round(1) }} kg</dd>
+                        </div>
+                        <div class="col-span-2 border-t pt-6 mt-2">
+                            <dt class="text-sm font-medium text-gray-500">Jadwal Tetap</dt>
+                            <dd class="mt-1 text-lg font-semibold text-gray-900">
+                                Berangkat Pukul {{ vehicle.jadwal.jam_berangkat }}, Estimasi Tiba Pukul {{ vehicle.jadwal.estimasi_tiba }}
+                            </dd>
+                        </div>
+                    </dl>
+                </div>
+              </div>
+
+              <div id="packages-panel" class="tab-panel animate-slide-in hidden">
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                    <div class="p-6 border-b border-gray-200">
+                      <h3 class="text-xl font-bold text-gray-800"><i class="fas fa-boxes text-purple-600 mr-2"></i>Daftar Paket di Kendaraan Ini</h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                      <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                          <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID Paket</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pengirim</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Penerima</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Berat</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status Paket</th>
+                          </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                          {% if packages %}
+                            {% for package in packages %}
+                            <tr class="hover:bg-gray-50">
+                              <td class="px-6 py-4 whitespace-nowrap">
+                                <a href="{{ url_for('transaction_details', transaction_id=package.tracking_number) }}" class="text-sm font-mono font-medium text-blue-600 hover:underline">{{ package.tracking_number }}</a>
+                              </td>
+                              <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">{{ package.sender_name }}</div>
+                                <div class="text-sm text-gray-500">{{ package.origin }}</div>
+                              </td>
+                              <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">{{ package.recipient_name }}</div>
+                                <div class="text-sm text-gray-500">{{ package.destination }}</div>
+                              </td>
+                              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ package.weight | round(1) }} kg</td>
+                              <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">{{ package.status }}</span>
+                              </td>
+                            </tr>
+                            {% endfor %}
+                          {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-12">
+                                    <i class="fas fa-box-open text-5xl text-gray-300 mb-4"></i>
+                                    <p class="text-gray-500">Belum ada paket di kendaraan ini.</p>
+                                </td>
+                            </tr>
+                          {% endif %}
+                        </tbody>
+                      </table>
+                    </div>
+                </div>
+              </div>
+
+              <div id="history-panel" class="tab-panel animate-slide-in hidden">
+                <div class="bg-white rounded-xl shadow-lg p-8">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6"><i class="fas fa-history text-orange-600 mr-2"></i>Riwayat Perjalanan</h3>
+                    {% if vehicle.riwayat_perjalanan and vehicle.riwayat_perjalanan|length > 0 %}
+                      <div class="timeline">
+                        {% for travel in vehicle.riwayat_perjalanan | reverse %}
+                          <div class="timeline-item">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                              <time class="text-sm font-semibold text-orange-600">{{ travel.tanggal_berangkat }}</time>
+                              <h4 class="text-lg font-bold text-gray-800">Rute: {{ travel.rute }}</h4>
+                              <p class="text-gray-600">Berangkat pukul {{ travel.jam_berangkat }}, tiba pukul {{ travel.jam_estimasi_tiba }}.</p>
+                              <p class="text-sm text-gray-500">Total paket: {{ travel.jumlah_paket }}</p>
+                            </div>
+                          </div>
+                        {% endfor %}
+                      </div>
+                    {% else %}
+                      <div class="text-center py-12">
+                        <i class="fas fa-route text-5xl text-gray-300 mb-4"></i>
+                        <p class="text-gray-500">Tidak ada riwayat perjalanan yang tercatat.</p>
+                      </div>
+                    {% endif %}
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <footer class="footer-bg py-8 mt-12 border-t">
+      <div class="text-center max-w-6xl mx-auto px-6">
+        <p class="text-sm opacity-75">© 2025 PT Pos Indonesia (Persero). All rights reserved.</p>
+      </div>
+    </footer>
+    
+    <script src="{{ url_for('static', filename='js/detail_kendaraan.js') }}"></script>
+</body>
+</html>

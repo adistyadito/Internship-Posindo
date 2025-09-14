@@ -1,0 +1,81 @@
+/* Index.html Custom Styles */
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.animate-slide-in {
+  animation: slideIn 0.6s ease-out;
+}
+
+.animate-pulse-custom {
+  animation: pulse 2s infinite;
+}
+
+.gradient-bg {
+  background: white !important;
+  color: #222 !important;
+}
+.gradient-bg * {
+  color: #222 !important;
+}
+.footer-bg {
+  background: white !important;
+  color: #222 !important;
+  width: 100%;
+  max-width: none;
+}
+
+.card-hover {
+  transition: all 0.3s ease;
+}
+
+.card-hover:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+}
+
+/* Mengubah gradasi menjadi warna solid */
+.status-in-transit {
+  background: #f59e0b;
+}
+
+.status-delivered {
+  background: #56ab2f;
+}
+
+.status-out-for-delivery {
+  background: #3b82f6;
+}
+
+.status-processing {
+  background: #f59e0b;
+}
+
+#transactionVerification {
+    transition: all 0.3s ease;
+}
+
+.input-verified {
+    border-color: #10B981 !important;
+    background-color: #ECFDF5 !important;
+}
+
+.input-error {
+    border-color: #EF4444 !important;
+    background-color: #FEE2E2 !important;
+}
+
+.status-pending {
+  background: #6b7280;
+}
+
+.status-returned {
+  background: #dc2626;
+}

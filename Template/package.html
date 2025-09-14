@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+  <link rel="stylesheet" as="style" onload="this.rel='stylesheet'"
+    href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter%3Awght%40400%3B500%3B700%3B900&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900" />
+
+  <title>Detail Transaksi - POS Indonesia</title>
+  <link rel="icon" type="image/png"
+    href="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/POSIND_2023_%28with_wordmark%29.svg/1200px-POSIND_2023_%28with_wordmark%29.svg.png" />
+
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/package.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+</head>
+
+<body class="bg-slate-50" style='font-family: Inter, "Noto Sans", sans-serif;'>
+  <div class="relative flex size-full min-h-screen flex-col group/design-root overflow-x-hidden">
+    <div class="layout-container flex h-full grow flex-col">
+      <header class="gradient-bg shadow-lg sticky top-0 z-40">
+        <div class="flex items-center justify-between whitespace-nowrap px-10 py-4">
+          <div class="flex items-center gap-4 text-white">
+            <div class="size-8">
+              <img
+                src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/POSIND_2023_%28with_wordmark%29.svg/1200px-POSIND_2023_%28with_wordmark%29.svg.png"
+                alt="POS Indonesia Logo" class="w-10 h-10 object-contain" />
+            </div>
+            <h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em] drop-shadow-lg">POS Indonesia</h2>
+          </div>
+          <nav class="flex items-center gap-8">
+            <a class="text-white/90 hover:text-white text-sm font-medium leading-normal transition-colors duration-300 hover:underline"
+              href="{{ url_for('index') }}">
+              <i class="fas fa-home mr-2"></i>Dashboard
+            </a>
+            <a class="text-white/90 hover:text-white text-sm font-medium leading-normal transition-colors duration-300 hover:underline"
+              href="{{ url_for('vehicles_page') }}">
+              <i class="fas fa-truck mr-2"></i>Armada
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <main class="gap-1 px-6 flex flex-1 justify-center py-8 bg-gradient-to-br from-slate-50 to-slate-100">
+        <div class="layout-content-container flex flex-col max-w-4xl flex-1">
+
+          <div class="animate-slide-in mb-6">
+            <div class="flex items-center justify-between p-6 bg-white rounded-xl shadow-lg">
+              <div>
+                <h1 class="text-3xl font-bold text-gray-800">
+                  <i class="fas fa-box-open text-blue-600 mr-3"></i>
+                  Detail Transaksi
+                </h1>
+                <p class="text-gray-600 mt-2">Lacak status dan detail untuk ID: <span class="font-mono font-semibold">{{ package.orderId }}</span></p>
+              </div>
+              <a href="{{ url_for('print_transaction', transaction_id=package.orderId) }}" target="_blank"
+                class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg flex items-center gap-2 font-semibold shadow-lg transition-all duration-300 transform hover:scale-105">
+                <i class="fas fa-print"></i>
+                Cetak Resi
+              </a>
+            </div>
+          </div>
+
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8 animate-slide-in">
+            <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+              <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class="fas fa-user-friends mr-2 text-blue-600"></i>Pengirim</h3>
+              <div class="space-y-2 text-gray-700">
+                <p><strong>Nama:</strong> {{ package.pengirim.nama }}</p>
+                <p><strong>Alamat:</strong> {{ package.pengirim.alamat_lengkap }}</p>
+                <p><strong>Kode Pos:</strong> {{ package.pengirim.kodepos }}</p>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+              <h3 class="text-lg font-bold text-gray-800 mb-4 border-b pb-2"><i class="fas fa-map-marker-alt mr-2 text-green-600"></i>Penerima</h3>
+              <div class="space-y-2 text-gray-700">
+                <p><strong>Nama:</strong> {{ package.penerima.nama }}</p>
+                <p><strong>Alamat:</strong> {{ package.penerima.alamat_lengkap }}</p>
+                <p><strong>Kode Pos:</strong> {{ package.penerima.kodepos }}</p>
+              </div>
+            </div>
+          </section>
+          
+          <section class="bg-white rounded-xl shadow-lg p-6 mb-8 animate-slide-in card-hover">
+            <h3 class="text-xl font-bold text-gray-800 mb-6"><i class="fas fa-info-circle mr-2 text-purple-600"></i>Rincian Paket</h3>
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-6 text-center">
+              <div class="p-2 rounded-lg">
+                <p class="text-sm text-gray-500">Status</p>
+                <p class="font-bold text-lg text-blue-600">{{ package.status }}</p>
+              </div>
+              <div class="p-2 rounded-lg">
+                <p class="text-sm text-gray-500">Berat</p>
+                <p class="font-bold text-lg">{{ "%.2f"|format(package.barang.berat / 1000) }} kg</p>
+              </div>
+              <div class="p-2 rounded-lg">
+                <p class="text-sm text-gray-500">Layanan</p>
+                <p class="font-bold text-lg">{{ package.service_type | default('Reguler') }}</p>
+              </div>
+              <div class="p-2 rounded-lg">
+                <p class="text-sm text-gray-500">Dikirim</p>
+                <p class="font-bold text-lg">{{ package.date_shipped | format_datetime }}</p>
+              </div>
+              <div class="p-2 rounded-lg col-span-2 md:col-span-1">
+                <p class="text-sm text-gray-500">Estimasi Tiba</p>
+                <p class="font-bold text-lg">{{ package.expected_delivery | format_datetime }}</p>
+              </div>
+            </div>
+            <div class="mt-6 pt-6 border-t">
+              <p class="text-sm text-gray-500 mb-2">Deskripsi Barang:</p>
+              <p class="text-gray-700">{{ package.barang.deskripsi }}</p>
+            </div>
+          </section>
+
+          <section class="bg-white rounded-xl shadow-lg p-6 animate-slide-in card-hover">
+            <h3 class="text-xl font-bold text-gray-800 mb-6"><i class="fas fa-route mr-2 text-orange-600"></i>Riwayat Perjalanan</h3>
+            <div class="space-y-4">
+              {% if package.riwayat_transit %}
+                {% for transit in package.riwayat_transit | reverse %}
+                  <div class="flex gap-4">
+                    <div class="flex flex-col items-center">
+                      <div class="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs">
+                        <i class="fas fa-check"></i>
+                      </div>
+                      {% if not loop.last %}
+                        <div class="w-0.5 h-full bg-blue-200"></div>
+                      {% endif %}
+                    </div>
+                    <div>
+                      <p class="font-semibold">{{ transit.status }}</p>
+                      <p class="text-sm text-gray-600">{{ transit.lokasi }}</p>
+                      <p class="text-xs text-gray-400 mt-1">{{ transit.timestamp | format_datetime }}</p>
+                    </div>
+                  </div>
+                {% endfor %}
+              {% else %}
+                <p class="text-gray-500">Belum ada riwayat perjalanan.</p>
+              {% endif %}
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+
+    <footer class="footer-bg py-3 mt-8">
+      <div class="text-center">
+        <p class="text-sm text-white opacity-75">
+          © 2025 POS Indonesia. All rights reserved.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    window.packageTrackingNumber = '{{ package.orderId }}';
+  </script>
+  <script src="{{ url_for('static', filename='js/package.js') }}"></script>
+</body>
+
+</html>

@@ -1,0 +1,94 @@
+/* File: package.css */
+/* Deskripsi: Style khusus untuk halaman detail paket. */
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-in {
+  animation: slideIn 0.7s ease-out both;
+}
+
+.card-hover:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+.nav-link {
+  @apply text-sm font-medium text-gray-700 hover:text-blue-600 transition-colors;
+}
+
+.action-button {
+  @apply px-5 py-2 rounded-lg font-semibold transition-all duration-200 flex items-center gap-2 text-sm;
+}
+
+.card-title {
+  @apply flex items-center gap-3 text-sm font-semibold text-gray-500 mb-2;
+}
+.card-content-main {
+  @apply text-xl font-bold text-gray-800;
+}
+.card-content-sub {
+  @apply text-gray-600 mt-1;
+}
+
+/* --- Status Tracker --- */
+.step-container {
+  @apply flex items-center justify-between;
+}
+.step {
+  @apply flex flex-col items-center text-center text-gray-400 transition-colors duration-500;
+  width: 80px;
+}
+.step-icon {
+  @apply w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center text-xl mb-2 transition-all duration-500;
+}
+.step p {
+  @apply text-xs font-semibold;
+}
+.step-line {
+  @apply h-1 flex-1 bg-gray-200 transition-all duration-500;
+}
+.step-active {
+  @apply text-blue-600;
+}
+.step-active .step-icon {
+  @apply bg-blue-600 text-white scale-110;
+}
+.step-line-active {
+  @apply bg-blue-600;
+}
+
+/* --- Timeline Riwayat --- */
+.timeline {
+  position: relative;
+  padding-left: 1.5rem; 
+  border-left: 3px solid #e5e7eb;
+}
+.timeline-item {
+  position: relative;
+  padding-left: 2.5rem;
+  padding-bottom: 2.5rem;
+}
+.timeline-item:last-child {
+  padding-bottom: 0;
+}
+.timeline-icon {
+  position: absolute;
+  left: -1.2rem;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  background-color: #fff;
+  border: 3px solid #f97316;
+  border-radius: 50%;
+  color: #f97316;
+}
+.timeline-content {
+  position: relative;
+  top: -0.25rem;
+}

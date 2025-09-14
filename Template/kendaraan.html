@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="" />
+    <link
+      rel="stylesheet"
+      as="style"
+      onload="this.rel='stylesheet'"
+      href="https://fonts.googleapis.com/css2?display=swap&amp;family=Inter%3Awght%40400%3B500%3B700%3B900&amp;family=Noto+Sans%3Awght%40400%3B500%3B700%3B900"
+    />
+
+    <title>Manajemen Armada - POS Indonesia</title>
+    <link rel="icon" type="image/png" href="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/POSIND_2023_%28with_wordmark%29.svg/1200px-POSIND_2023_%28with_wordmark%29.svg.png" />
+
+    <!-- Eksternal Libraries -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Path ke CSS lokal -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/index.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/kendaraan.css') }}">
+</head>
+<body class="bg-gray-50" style='font-family: Inter, "Noto Sans", sans-serif;'>
+    <div class="relative flex size-full min-h-screen flex-col group/design-root overflow-x-hidden">
+      <div class="layout-container flex h-full grow flex-col">
+        
+        <!-- =================================================================
+        HEADER
+        ================================================================== -->
+        <header class="gradient-bg shadow-lg sticky top-0 z-40">
+          <div class="flex items-center justify-between whitespace-nowrap px-10 py-4">
+            <div class="flex items-center gap-4 text-white">
+              <div class="size-8">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/POSIND_2023_%28with_wordmark%29.svg/1200px-POSIND_2023_%28with_wordmark%29.svg.png" alt="POS Indonesia Logo" class="w-10 h-10 object-contain" />
+              </div>
+              <h2 class="text-white text-xl font-bold leading-tight tracking-[-0.015em] drop-shadow-lg">POS Indonesia</h2>
+            </div>
+            <nav class="flex items-center gap-8">
+              <a class="text-white/90 hover:text-white text-sm font-medium leading-normal transition-colors duration-300 hover:underline" href="{{ url_for('index') }}">
+                <i class="fas fa-home mr-2"></i>Dashboard
+              </a>
+              <a class="text-white hover:text-white text-sm font-bold leading-normal transition-colors duration-300 border-b-2 border-white/50 pb-1" href="{{ url_for('vehicles_page') }}">
+                <i class="fas fa-truck mr-2"></i>Armada
+              </a>
+            </nav>
+          </div>
+        </header>
+
+        <!-- =================================================================
+        MAIN CONTENT
+        ================================================================== -->
+        <main class="px-6 flex flex-1 justify-center py-8">
+          <div class="layout-content-container flex flex-col max-w-[1300px] flex-1">
+            
+            <!-- Judul Halaman dan Tombol Aksi Utama -->
+            <section class="animate-slide-in mb-8">
+              <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 p-6 bg-white rounded-xl shadow-lg">
+                <div>
+                  <h1 class="text-3xl font-bold text-gray-800">
+                    <i class="fas fa-truck-moving text-blue-600 mr-3"></i>
+                    Manajemen Armada
+                  </h1>
+                  <p class="text-gray-600 mt-2">Kelola dan pantau seluruh armada kendaraan Anda secara efisien.</p>
+                </div>
+                <button id="addVehicleBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg flex items-center gap-2 font-semibold shadow-lg transition-transform transform hover:scale-105">
+                  <i class="fas fa-plus"></i>
+                  Tambah Kendaraan
+                </button>
+              </div>
+            </section>
+
+            <!-- Kartu Statistik Armada -->
+            <section class="animate-slide-in mb-8">
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-lg card-hover">
+                  <div class="flex items-center">
+                    <div class="p-3 bg-blue-100 rounded-full"><i class="fas fa-truck text-blue-600 text-xl"></i></div>
+                    <div class="ml-4">
+                      <p class="text-sm font-medium text-gray-600">Total Kendaraan</p>
+                      <p class="text-2xl font-bold text-gray-900">{{ vehicle_stats.total_vehicles }}</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg card-hover">
+                  <div class="flex items-center">
+                    <div class="p-3 bg-green-100 rounded-full"><i class="fas fa-route text-green-600 text-xl"></i></div>
+                    <div class="ml-4">
+                      <p class="text-sm font-medium text-gray-600">Rute Aktif</p>
+                      <p class="text-2xl font-bold text-gray-900">{{ vehicle_stats.active_routes }}</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg card-hover">
+                  <div class="flex items-center">
+                    <div class="p-3 bg-yellow-100 rounded-full"><i class="fas fa-check-circle text-yellow-600 text-xl"></i></div>
+                    <div class="ml-4">
+                      <p class="text-sm font-medium text-gray-600">Tersedia</p>
+                      <p class="text-2xl font-bold text-gray-900">{{ vehicle_stats.available_vehicles }}</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-lg card-hover">
+                  <div class="flex items-center">
+                    <div class="p-3 bg-red-100 rounded-full"><i class="fas fa-wrench text-red-600 text-xl"></i></div>
+                    <div class="ml-4">
+                      <p class="text-sm font-medium text-gray-600">Perlu Perawatan</p>
+                      <p class="text-2xl font-bold text-gray-900">{{ vehicle_stats.maintenance_due }}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Grafik Analitik Armada -->
+            <section class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8 animate-slide-in">
+              <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Komposisi Armada</h3>
+                <div class="h-64 flex items-center justify-center">
+                  <canvas id="vehicleTypeChart"></canvas>
+                </div>
+              </div>
+              <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">Ketersediaan Armada</h3>
+                <div class="h-64">
+                  <canvas id="vehicleStatusChart"></canvas>
+                </div>
+              </div>
+            </section>
+
+            <!-- Tabel Kendaraan -->
+            <section class="animate-slide-in">
+              <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <!-- Filter dan Pencarian -->
+                <div class="p-6 border-b border-gray-200">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="md:col-span-1">
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"><i class="fas fa-search text-gray-400"></i></div>
+                                <input type="text" id="searchInput" placeholder="Cari kode, plat, atau jenis..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg bg-gray-50 focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 md:col-span-2">
+                            <select id="typeFilter" class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500">
+                                <option value="all">Semua Jenis</option>
+                                <option value="Truk Medium">Truk Medium</option>
+                                <option value="Van">Van</option>
+                                <option value="Pesawat">Pesawat</option>
+                                <option value="Kapal">Kapal</option>
+                            </select>
+                            <select id="statusFilter" class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500">
+                                <option value="all">Semua Status</option>
+                                <option value="active">Aktif</option>
+                                <option value="available">Tersedia</option>
+                                <option value="maintenance">Perawatan</option>
+                            </select>
+                            <button onclick="resetAllFilters()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg font-medium transition-colors">
+                                <i class="fas fa-undo mr-2"></i>Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kontrol Tabel -->
+                <div class="p-4 border-b border-gray-200 flex justify-between items-center">
+                    <div class="flex items-center gap-2">
+                        <label for="entriesPerPage" class="text-sm text-gray-600">Tampilkan:</label>
+                        <select id="entriesPerPage" class="px-3 py-1 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500">
+                            <option value="10">10</option>
+                            <option value="20" selected>20</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                        <span class="text-sm text-gray-600">entri</span>
+                    </div>
+                </div>
+                
+                <!-- Tabel Utama -->
+                <div class="overflow-x-auto">
+                  <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                      <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kendaraan</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rute Utama</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jadwal</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kapasitas</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                      <!-- Data diisi oleh kendaraan.js -->
+                    </tbody>
+                  </table>
+                </div>
+                
+                <!-- Paginasi Tabel -->
+                <div class="px-6 py-4 border-t border-gray-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+                  <div class="text-sm text-gray-600">
+                    Menampilkan <span id="entriesStart" class="font-semibold">0</span> sampai <span id="entriesEnd" class="font-semibold">0</span> dari <span id="totalEntries" class="font-semibold">0</span> kendaraan
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button id="prevPage" class="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                      <i class="fas fa-chevron-left"></i> Sebelumnya
+                    </button>
+                    <div id="pageNumbers" class="flex gap-1"></div>
+                    <button id="nextPage" class="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
+                      Berikutnya <i class="fas fa-chevron-right"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- =================================================================
+    FOOTER
+    ================================================================== -->
+    <footer class="footer-bg py-8 mt-12 border-t">
+      <div class="text-center max-w-6xl mx-auto px-6">
+        <p class="text-sm opacity-75">
+          © 2025 PT Pos Indonesia (Persero). All rights reserved.
+        </p>
+      </div>
+    </footer>
+
+    <!-- =================================================================
+    MODALS
+    ================================================================== -->
+    <!-- Modal Tambah Kendaraan -->
+    <div id="addVehicleModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+      <div class="bg-white rounded-xl p-8 w-full max-w-3xl mx-4 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+        <button id="closeAddVehicle" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700 text-2xl">&times;</button>
+        <h2 class="text-2xl font-bold mb-6 text-gray-800 flex items-center"><i class="fas fa-truck text-blue-600 mr-3"></i>Tambah Kendaraan Baru</h2>
+        <form id="addVehicleForm" autocomplete="off" class="space-y-6">
+          <!-- Informasi Dasar -->
+          <div class="modal-section">
+            <h3 class="flex items-center gap-2"><i class="fas fa-info-circle text-gray-500"></i>Informasi Dasar</h3>
+            <div class="form-grid">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Kode Kendaraan *</label>
+                <input type="text" name="kode_kendaraan" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="e.g., TMR002">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Plat Nomor *</label>
+                <input type="text" name="kode_nopol" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="e.g., D 5122 BFG">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Kendaraan *</label>
+                <select name="jenis_kendaraan" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+                  <option value="">Pilih Jenis</option>
+                  <option value="Truk Medium">Truk Medium</option>
+                  <option value="Van">Van</option>
+                  <option value="Pesawat">Pesawat</option>
+                  <option value="Kapal">Kapal</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Kapasitas Maks (kg) *</label>
+                <input type="number" name="max_berat_muatan_kg" min="1" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="e.g., 5000">
+              </div>
+            </div>
+          </div>
+          <!-- Informasi Rute -->
+          <div class="modal-section">
+            <h3 class="flex items-center gap-2"><i class="fas fa-route text-gray-500"></i>Informasi Rute</h3>
+            <div class="mb-4">
+              <label class="block text-sm font-medium text-gray-700 mb-1">Nama Rute Utama *</label>
+              <input type="text" name="nama_rute_utama_kendaraan" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="e.g., Rute Lintas Jawa">
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Dari Lokasi (Nama) *</label>
+                <input type="text" name="dari_lokasi_nama" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="e.g., Bandung">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Dari Lokasi (Hub Code) *</label>
+                <input type="text" name="dari_lokasi_hub_code" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="e.g., BDOA">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Ke Lokasi (Nama) *</label>
+                <input type="text" name="ke_lokasi_nama" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="e.g., Jakarta">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Ke Lokasi (Hub Code) *</label>
+                <input type="text" name="ke_lokasi_tujuan_code" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500" placeholder="e.g., CGKA">
+              </div>
+            </div>
+          </div>
+          <!-- Informasi Jadwal -->
+          <div class="modal-section">
+            <h3 class="flex items-center gap-2"><i class="fas fa-clock text-gray-500"></i>Informasi Jadwal</h3>
+            <div class="form-grid">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Waktu Keberangkatan *</label>
+                <input type="time" name="jam_berangkat" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Estimasi Tiba *</label>
+                <input type="time" name="estimasi_tiba" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500">
+              </div>
+            </div>
+          </div>
+          <!-- Tombol Aksi Modal -->
+          <div class="flex justify-end gap-3 mt-8">
+            <button type="button" id="cancelAddVehicle" class="px-6 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors">Batal</button>
+            <button type="submit" class="px-6 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 font-semibold transition-colors">
+              <i class="fas fa-plus mr-2"></i>Tambah Kendaraan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Edit Kendaraan -->
+    <div id="editVehicleModal" class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 hidden">
+      <div class="bg-white rounded-xl w-full max-w-3xl mx-4 shadow-2xl relative max-h-[90vh] overflow-y-auto p-8">
+        <button id="closeEditVehicle" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700 text-2xl">&times;</button>
+        <h2 class="text-2xl font-bold mb-6 text-gray-800 flex items-center"><i class="fas fa-edit text-green-600 mr-3"></i>Edit Kendaraan</h2>
+        <form id="editVehicleForm" autocomplete="off" class="space-y-6">
+          <input type="hidden" name="original_kode" id="editOriginalKode">
+          <!-- Informasi Dasar -->
+          <div class="modal-section">
+            <h3 class="flex items-center gap-2"><i class="fas fa-info-circle text-gray-500"></i>Informasi Dasar</h3>
+            <div class="form-grid">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Kode Kendaraan *</label>
+                <input type="text" name="kode_kendaraan" id="editKodeKendaraan" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Plat Nomor *</label>
+                <input type="text" name="kode_nopol" id="editKodeNopol" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Kendaraan *</label>
+                <select name="jenis_kendaraan" id="editJenisKendaraan" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                  <option value="">Pilih Jenis</option>
+                  <option value="Truk Medium">Truk Medium</option>
+                  <option value="Van">Van</option>
+                  <option value="Pesawat">Pesawat</option>
+                  <option value="Kapal">Kapal</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Kapasitas Maks (kg) *</label>
+                <input type="number" name="max_berat_muatan_kg" id="editMaxBerat" min="1" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+              </div>
+              <div class="md:col-span-2">
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Status *</label>
+                  <select name="status" id="editStatus" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                    <option value="available">Tersedia</option>
+                    <option value="active">Aktif</option>
+                    <option value="maintenance">Perawatan</option>
+                  </select>
+              </div>
+            </div>
+          </div>
+          <!-- Informasi Rute -->
+          <div class="modal-section">
+            <h3 class="flex items-center gap-2"><i class="fas fa-route text-gray-500"></i>Informasi Rute</h3>
+            <div class="mb-4">
+              <label class="block text-sm font-medium text-gray-700 mb-1">Nama Rute Utama *</label>
+              <input type="text" name="nama_rute_utama_kendaraan" id="editNamaRuteUtama" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Dari Lokasi (Nama) *</label>
+                <input type="text" name="dari_lokasi_nama" id="editDariLokasiNama" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Dari Lokasi (Hub Code) *</label>
+                <input type="text" name="dari_lokasi_hub_code" id="editDariLokasiHubCode" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Ke Lokasi (Nama) *</label>
+                <input type="text" name="ke_lokasi_nama" id="editKeLokasiNama" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Ke Lokasi (Hub Code) *</label>
+                <input type="text" name="ke_lokasi_tujuan_code" id="editKeLokasiTujuanCode" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+              </div>
+            </div>
+          </div>
+          <!-- Tombol Aksi Modal -->
+          <div class="flex justify-end gap-3 mt-8">
+            <button type="button" id="cancelEditVehicle" class="px-6 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors">Batal</button>
+            <button type="submit" class="px-6 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 font-semibold transition-colors">
+              <i class="fas fa-save mr-2"></i>Simpan Perubahan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- =================================================================
+    SCRIPTS
+    ================================================================== -->
+    <script>
+        // Inisialisasi Grafik saat DOM siap
+        document.addEventListener('DOMContentLoaded', function () {
+            // Data untuk grafik, idealnya ini dari backend atau dihitung dari data yang ada
+            const vehicleTypeCtx = document.getElementById('vehicleTypeChart')?.getContext('2d');
+            if(vehicleTypeCtx) {
+                new Chart(vehicleTypeCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Truk', 'Van', 'Pesawat', 'Kapal'], // Contoh
+                        datasets: [{
+                            label: 'Tipe Kendaraan',
+                            data: [12, 19, 3, 5], // Data dummy
+                            backgroundColor: ['#3B82F6', '#10B981', '#8B5CF6', '#F59E0B'],
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+
+            const vehicleStatusCtx = document.getElementById('vehicleStatusChart')?.getContext('2d');
+            if(vehicleStatusCtx) {
+                new Chart(vehicleStatusCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Aktif', 'Tersedia', 'Perawatan'],
+                        datasets: [{
+                            label: 'Status Armada',
+                            // Gunakan data dari Flask
+                            data: [
+                                {{ vehicle_stats.active_routes | default(0) }},
+                                {{ vehicle_stats.available_vehicles | default(0) }},
+                                {{ vehicle_stats.maintenance_due | default(0) }}
+                            ],
+                            backgroundColor: ['#22C55E', '#FBBF24', '#EF4444']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true } },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            }
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/kendaraan.js') }}"></script>
+</body>
+</html>
